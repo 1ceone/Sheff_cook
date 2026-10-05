@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <style name="Theme.MyAppAgent" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="colorPrimary">#28745A</item>
+        <item name="colorPrimaryVariant">#18543E</item>
+        <item name="colorSecondary">#E6A23C</item>
+        <item name="android:statusBarColor">#18543E</item>
+    </style>
+</resources>

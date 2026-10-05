@@ -1,0 +1,107 @@
+package com.example.myappagent
+
+import android.content.Intent
+import android.os.Bundle
+import androidx.core.text.HtmlCompat
+import android.view.MenuItem
+import android.widget.*
+import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
+import coil.load
+import com.example.myappagent.model.RecipeDetail
+import com.example.myappagent.model.RecipeRepository
+import com.google.android.material.appbar.MaterialToolbar
+import com.google.android.material.tabs.TabLayout
+import kotlinx.coroutines.launch
+import java.util.Locale
+
+class DetailActivity : AppCompatActivity() {
+    private lateinit var repository: RecipeRepository
+    private var recipe: RecipeDetail? = null
+    private lateinit var root: LinearLayout
+    private lateinit var content: LinearLayout
+    private lateinit var tabs: TabLayout
+    private lateinit var toolbar: MaterialToolbar
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        repository = RecipeRepository(this)
+        root = page("Рецепт", true)
+        toolbar = root.tag as MaterialToolbar
+        val photo = ImageView(this).apply { scaleType = ImageView.ScaleType.CENTER_CROP }
+        root.addView(photo, LinearLayout.LayoutParams(-1, dp(200)))
+        tabs = TabLayout(this).apply {
+            listOf("Ингредиенты", "Инструкции", "Питание").forEach { addTab(newTab().setText(it)) }
+            addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
+                override fun onTabSelected(tab: TabLayout.Tab) = showTab(tab.position)
+                override fun onTabUnselected(tab: TabLayout.Tab) {}
+                override fun onTabReselected(tab: TabLayout.Tab) {}
+            })
+        }
+        root.addView(tabs)
+        val scroll = ScrollView(this)
+        content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(18), dp(14), dp(18), dp(20)) }
+        scroll.addView(content)
+        root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+        val id = intent.getIntExtra("recipe_id", -1)
+        if (id < 0) { finish(); return }
+        lifecycleScope.launch {
+            val cached = repository.favorite(id)
+            try { recipe = repository.detail(id) }
+            catch (e: Exception) { recipe = cached?.let(repository::decode); if (recipe == null) message(errorText(e)) }
+            recipe?.let {
+                toolbar.title = it.title
+                photo.load(it.image)
+                setupMenu(it)
+                showTab(0)
+            }
+        }
+    }
+    private fun setupMenu(item: RecipeDetail) {
+        toolbar.menu.clear()
+        toolbar.menu.add("♡").setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
+        toolbar.menu.add("Покупки").setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
+        toolbar.menu.add("Поделиться").setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM)
+        toolbar.setOnMenuItemClickListener { menu ->
+            when (menu.title.toString()) {
+                "♡", "♥" -> lifecycleScope.launch {
+                    if (repository.favorite(item.id) == null) { repository.save(item); menu.title = "♥"; message("Сохранено в избранное") }
+                    else { repository.removeFavorite(item.id); menu.title = "♡"; message("Удалено из избранного") }
+                }
+                "Покупки" -> lifecycleScope.launch { repository.addIngredients(item); message("Ингредиенты добавлены") }
+                else -> {
+                    val text = "${item.title}\n${item.sourceUrl ?: "https://spoonacular.com/recipes/${item.id}"}"
+                    startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply { type = "text/plain"; putExtra(Intent.EXTRA_TEXT, text) }, "Поделиться рецептом"))
+                }
+            }; true
+        }
+        lifecycleScope.launch { if (repository.favorite(item.id) != null) toolbar.menu.getItem(0).title = "♥" }
+    }
+    private fun showTab(position: Int) {
+        val item = recipe ?: return
+        content.removeAllViews()
+        val heading = TextView(this).apply { text = "${item.title}  •  ${item.readyInMinutes ?: "—"} мин"; textSize = 20f; setTextColor(0xFF1D332B.toInt()) }
+        content.addView(heading)
+        content.space(this)
+        when (position) {
+            0 -> item.extendedIngredients.forEach { ingredient -> addLine("• ${ingredient.original ?: ingredient.name.orEmpty()}") }
+            1 -> {
+                val steps = item.analyzedInstructions.flatMap { it.steps }
+                if (steps.isNotEmpty()) steps.forEach { addLine("${it.number ?: "•"}. ${it.step.orEmpty()}") }
+                else addLine(HtmlCompat.fromHtml(item.instructions.orEmpty(), HtmlCompat.FROM_HTML_MODE_LEGACY).toString().ifBlank { "Инструкция отсутствует" })
+            }
+            else -> {
+                val nutrients = item.nutrition?.nutrients.orEmpty()
+                fun number(name: String) = nutrients.firstOrNull { it.name.equals(name, true) }?.amount ?: 0.0
+                val p = number("Protein"); val f = number("Fat"); val c = number("Carbohydrates")
+                addLine("Калории: ${number("Calories").format()} ккал")
+                val chart = MacroChart(this).apply { values = listOf(p.toFloat(), f.toFloat(), c.toFloat()) }
+                content.addView(chart, LinearLayout.LayoutParams(-1, dp(210)))
+                addLine("Белки: ${p.format()} г    Жиры: ${f.format()} г    Углеводы: ${c.format()} г")
+            }
+        }
+    }
+    private fun addLine(value: String) {
+        content.addView(TextView(this).apply { text = value; textSize = 16f; setPadding(0, dp(7), 0, dp(7)) })
+    }
+    private fun Double.format() = String.format(Locale.getDefault(), "%.1f", this)
+}
