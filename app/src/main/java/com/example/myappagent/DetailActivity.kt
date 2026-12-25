@@ -47,8 +47,7 @@ class DetailActivity : AppCompatActivity() {
         tabs.getTabAt(savedInstanceState?.getInt("tab") ?: 0)?.select()
         addLine("Загрузка рецепта…")
         lifecycleScope.launch {
-            val cached = repository.favorite(id)
-            try { recipe = cached?.let(repository::decode) ?: repository.detail(id) }
+            try { recipe = repository.detail(id) }
             catch (e: kotlinx.coroutines.CancellationException) { throw e }
             catch (e: Exception) {
                 content.removeAllViews()
