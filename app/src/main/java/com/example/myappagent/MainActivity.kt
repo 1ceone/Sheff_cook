@@ -21,7 +21,11 @@ class MainActivity : AppCompatActivity() {
     private lateinit var repository: RecipeRepository
     private lateinit var status: TextView
     private val adapter = RecipeAdapter { openRecipe(it.id) }
+    private lateinit var search: SearchView
+    private var submitted: String? = null
+    private var products = false
     private var diet: String? = null
+    private var searchJob: kotlinx.coroutines.Job? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -36,8 +40,9 @@ class MainActivity : AppCompatActivity() {
         toolbar.setOnMenuItemClickListener {
             startActivity(Intent(this, if (it.title == "Покупки") ShoppingActivity::class.java else FavoritesActivity::class.java)); true
         }
-        val search = SearchView(this).apply {
-            queryHint = "Название блюда или продукт"
+        diet = savedInstanceState?.getString("diet")
+        search = SearchView(this).apply {
+            queryHint = "Блюдо на английском, например soup"
             isIconified = false
             setOnQueryTextListener(object : SearchView.OnQueryTextListener {
                 override fun onQueryTextSubmit(query: String?): Boolean { runSearch(query.orEmpty()); clearFocus(); return true }
@@ -45,11 +50,16 @@ class MainActivity : AppCompatActivity() {
             })
         }
         root.addView(search)
-        val chips = ChipGroup(this).apply { isSingleSelection = true; setPadding(dp(12), 0, dp(12), 0) }
-        listOf("Все" to null, "Вегетарианское" to "vegetarian", "Без глютена" to "gluten free", "Кетодиета" to "ketogenic").forEachIndexed { index, pair ->
+        search.setQuery(savedInstanceState?.getString("input").orEmpty(), false)
+        search.clearFocus()
+        val chips = ChipGroup(this).apply { isSingleSelection = true; isSelectionRequired = true; setPadding(dp(12), 0, dp(12), 0) }
+        listOf("Все" to null, "Вегетарианское" to "vegetarian", "Без глютена" to "gluten free", "Кетодиета" to "ketogenic").forEach { pair ->
             chips.addView(Chip(this).apply {
-                text = pair.first; isCheckable = true; isChecked = index == 0
-                setOnClickListener { diet = pair.second; runSearch(search.query.toString()) }
+                text = pair.first; isCheckable = true; isChecked = pair.second == diet
+                setOnClickListener {
+                    diet = pair.second
+                    runSearch(search.query.toString(), products)
+                }
             })
         }
         root.addView(chips)
@@ -60,14 +70,14 @@ class MainActivity : AppCompatActivity() {
             contentDescription = "Поиск по ингредиентам"
             setImageResource(android.R.drawable.ic_menu_search)
             setOnClickListener {
-                val input = EditText(this@MainActivity).apply { hint = "курица, рис, помидор" }
+                val input = EditText(this@MainActivity).apply { hint = "chicken, rice, tomato" }
                 androidx.appcompat.app.AlertDialog.Builder(this@MainActivity).setTitle("Продукты через запятую")
+                    .setMessage("Введите названия на английском")
                     .setView(input).setPositiveButton("Найти") { _, _ ->
                         val value = input.text.toString().trim()
-                        if (value.isNotEmpty()) lifecycleScope.launch {
-                            status.text = "Ищем по ингредиентам…"
-                            try { adapter.items = repository.ingredients(value); status.text = "Найдено: ${adapter.itemCount}" }
-                            catch (e: Exception) { status.text = errorText(e) }
+                        if (value.isNotBlank()) {
+                            search.setQuery(value, false)
+                            runSearch(value, true)
                         }
                     }.setNegativeButton("Отмена", null).show()
             }
@@ -76,13 +86,37 @@ class MainActivity : AppCompatActivity() {
         holder.addView(fab, FrameLayout.LayoutParams(dp(56), dp(56), android.view.Gravity.END).apply { setMargins(0, 0, dp(20), dp(20)) })
         root.addView(holder, LinearLayout.LayoutParams(-1, dp(76)))
         if (BuildConfig.SPOONACULAR_API_KEY.isBlank()) status.text = "Добавьте SPOONACULAR_API_KEY в local.properties"
+        savedInstanceState?.getString("submitted")?.let {
+            runSearch(it, savedInstanceState.getBoolean("products"))
+        }
     }
 
-    private fun runSearch(query: String) {
-        lifecycleScope.launch {
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putString("input", search.query.toString())
+        outState.putString("diet", diet)
+        outState.putString("submitted", submitted)
+        outState.putBoolean("products", products)
+        super.onSaveInstanceState(outState)
+    }
+
+    private fun runSearch(query: String, byProducts: Boolean = false) {
+        searchJob?.cancel()
+        submitted = query.trim()
+        products = byProducts && query.isNotBlank()
+        adapter.items = emptyList()
+        if (BuildConfig.SPOONACULAR_API_KEY.isBlank()) return
+        searchJob = lifecycleScope.launch {
             status.text = "Ищем рецепты…"
-            try { adapter.items = repository.search(query.trim(), diet); status.text = "Найдено: ${adapter.itemCount}" }
-            catch (e: Exception) { status.text = errorText(e) }
+            try {
+                adapter.items = if (products) repository.ingredients(query.trim(), diet)
+                    else repository.search(query.trim(), diet)
+                status.text = if (adapter.itemCount == 0) "Ничего не найдено. Измените запрос"
+                    else "Найдено: ${adapter.itemCount}"
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                status.text = errorText(e)
+            }
         }
     }
     private fun openRecipe(id: Int) = startActivity(Intent(this, DetailActivity::class.java).putExtra("recipe_id", id))
@@ -92,3 +126,4 @@ fun errorText(e: Exception): String = when (e) {
     is retrofit2.HttpException -> "Ошибка API: HTTP ${e.code()}"
     else -> "Не удалось загрузить данные. Проверьте интернет и ключ API."
 }
+

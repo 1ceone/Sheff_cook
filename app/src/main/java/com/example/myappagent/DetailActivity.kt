@@ -28,7 +28,7 @@ class DetailActivity : AppCompatActivity() {
         root = page("Рецепт", true)
         toolbar = root.tag as MaterialToolbar
         val photo = ImageView(this).apply { scaleType = ImageView.ScaleType.CENTER_CROP }
-        root.addView(photo, LinearLayout.LayoutParams(-1, dp(200)))
+        root.addView(photo, LinearLayout.LayoutParams(-1, dp(if (resources.configuration.screenHeightDp < 500) 92 else 200)))
         tabs = TabLayout(this).apply {
             listOf("Ингредиенты", "Инструкции", "Питание").forEach { addTab(newTab().setText(it)) }
             addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
@@ -44,18 +44,30 @@ class DetailActivity : AppCompatActivity() {
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
         val id = intent.getIntExtra("recipe_id", -1)
         if (id < 0) { finish(); return }
+        tabs.getTabAt(savedInstanceState?.getInt("tab") ?: 0)?.select()
+        addLine("Загрузка рецепта…")
         lifecycleScope.launch {
             val cached = repository.favorite(id)
-            try { recipe = repository.detail(id) }
-            catch (e: Exception) { recipe = cached?.let(repository::decode); if (recipe == null) message(errorText(e)) }
+            try { recipe = cached?.let(repository::decode) ?: repository.detail(id) }
+            catch (e: kotlinx.coroutines.CancellationException) { throw e }
+            catch (e: Exception) {
+                content.removeAllViews()
+                addLine(errorText(e))
+                return@launch
+            }
             recipe?.let {
                 toolbar.title = it.title
                 photo.load(it.image)
                 setupMenu(it)
-                showTab(0)
+                showTab(tabs.selectedTabPosition)
             }
         }
     }
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putInt("tab", tabs.selectedTabPosition)
+        super.onSaveInstanceState(outState)
+    }
+
     private fun setupMenu(item: RecipeDetail) {
         toolbar.menu.clear()
         toolbar.menu.add("♡").setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
@@ -91,6 +103,10 @@ class DetailActivity : AppCompatActivity() {
             }
             else -> {
                 val nutrients = item.nutrition?.nutrients.orEmpty()
+                if (nutrients.isEmpty()) {
+                    addLine("Нет данных о пищевой ценности")
+                    return
+                }
                 fun number(name: String) = nutrients.firstOrNull { it.name.equals(name, true) }?.amount ?: 0.0
                 val p = number("Protein"); val f = number("Fat"); val c = number("Carbohydrates")
                 addLine("Калории: ${number("Calories").format()} ккал")
@@ -105,3 +121,4 @@ class DetailActivity : AppCompatActivity() {
     }
     private fun Double.format() = String.format(Locale.getDefault(), "%.1f", this)
 }
+

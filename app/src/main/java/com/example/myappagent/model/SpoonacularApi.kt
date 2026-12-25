@@ -16,7 +16,8 @@ interface SpoonacularApi {
         @Query("query") query: String,
         @Query("diet") diet: String? = null,
         @Query("number") number: Int = 20,
-        @Query("addRecipeInformation") details: Boolean = true
+        @Query("addRecipeInformation") details: Boolean = true,
+        @Query("includeIngredients") ingredients: String? = null
     ): SearchResponse
 
     @GET("recipes/findByIngredients")
