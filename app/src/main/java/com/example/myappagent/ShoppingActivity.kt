@@ -10,7 +10,7 @@ import com.example.myappagent.model.RecipeRepository
 import com.example.myappagent.model.ShoppingItem
 import com.google.android.material.appbar.MaterialToolbar
 import kotlinx.coroutines.launch
-import java.util.Locale
+import com.example.myappagent.model.ShoppingRules
 
 class ShoppingActivity : AppCompatActivity() {
     private var items: List<ShoppingItem> = emptyList()
@@ -22,7 +22,7 @@ class ShoppingActivity : AppCompatActivity() {
         toolbar.menu.add("Поделиться").setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
         toolbar.setOnMenuItemClickListener {
             val text = items.joinToString("\n", "Список покупок:\n") { item ->
-                "${if (item.checked) "☑" else "☐"} ${item.name} — ${String.format(Locale.getDefault(), "%.1f", item.amount)} ${item.unit}"
+                "${if (item.checked) "☑" else "☐"} ${ShoppingRules.label(item)}"
             }
             startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply { type = "text/plain"; putExtra(Intent.EXTRA_TEXT, text) }, "Поделиться списком")); true
         }
@@ -37,7 +37,7 @@ class ShoppingActivity : AppCompatActivity() {
             current.forEach { item ->
                 val row = LinearLayout(this@ShoppingActivity)
                 val box = CheckBox(this@ShoppingActivity).apply {
-                    text = "${item.name} — ${String.format(Locale.getDefault(), "%.1f", item.amount)} ${item.unit}"
+                    text = ShoppingRules.label(item)
                     isChecked = item.checked
                     setOnCheckedChangeListener { _, checked -> lifecycleScope.launch { repository.setChecked(item, checked) } }
                 }

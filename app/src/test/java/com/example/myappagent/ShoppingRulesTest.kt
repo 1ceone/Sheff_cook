@@ -4,6 +4,12 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class ShoppingRulesTest {
+    @Test fun formatsFractionalAndUnknownQuantities() {
+        val salt = ShoppingItem("salt", "g", 0.125)
+        assertEquals("salt — 0,125 g", ShoppingRules.label(salt, java.util.Locale.FRANCE))
+        assertEquals("salt", ShoppingRules.label(salt.copy(amount = 0.0)))
+    }
+
     @Test fun keepsDifferentUnitsSeparate() {
         val cups = ShoppingItem("milk", "cups", 2.0)
         val ml = Ingredient(name = "milk", amount = 100.0, unit = "ml")
