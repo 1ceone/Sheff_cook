@@ -109,7 +109,8 @@ class DetailActivity : AppCompatActivity() {
             }
             1 -> {
                 val steps = item.analyzedInstructions.flatMap { it.steps }
-                if (steps.isNotEmpty()) steps.forEach { addLine("${it.number ?: "•"}. ${it.step.orEmpty()}") }
+                    .mapNotNull { it.step?.trim()?.takeIf(String::isNotEmpty) }
+                if (steps.isNotEmpty()) steps.forEachIndexed { index, text -> addLine("${index + 1}. $text") }
                 else addLine(HtmlCompat.fromHtml(item.instructions.orEmpty(), HtmlCompat.FROM_HTML_MODE_LEGACY).toString().ifBlank { "Инструкция отсутствует" })
             }
             else -> {
