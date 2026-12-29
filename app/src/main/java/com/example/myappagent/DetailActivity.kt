@@ -90,7 +90,7 @@ class DetailActivity : AppCompatActivity() {
     private fun showTab(position: Int) {
         val item = recipe ?: return
         content.removeAllViews()
-        val heading = TextView(this).apply { text = "${item.title}  •  ${item.readyInMinutes ?: "—"} мин"; textSize = 20f; setTextColor(0xFF1D332B.toInt()) }
+        val heading = TextView(this).apply { text = "${item.title}  •  ${item.readyInMinutes ?: "—"} мин"; textSize = 20f }
         content.addView(heading)
         content.space(this)
         when (position) {

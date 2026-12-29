@@ -63,7 +63,7 @@ class RecipeAdapter(private val onClick: (RecipeSummary) -> Unit) : RecyclerView
         val image = ImageView(context).apply { scaleType = ImageView.ScaleType.CENTER_CROP }
         row.addView(image, LinearLayout.LayoutParams(context.dp(100), -1))
         val textBox = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL; setPadding(context.dp(12)) }
-        val title = TextView(context).apply { textSize = 17f; maxLines = 2; setTextColor(0xFF1D332B.toInt()) }
+        val title = TextView(context).apply { textSize = 17f; maxLines = 2 }
         val subtitle = TextView(context).apply { textSize = 14f }
         textBox.addView(title)
         textBox.addView(subtitle)
