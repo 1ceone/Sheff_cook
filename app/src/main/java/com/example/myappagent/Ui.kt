@@ -26,6 +26,7 @@ fun AppCompatActivity.page(title: String, back: Boolean = false): LinearLayout {
         setBackgroundColor(0xFF28745A.toInt())
         setTitleTextColor(0xFFFFFFFF.toInt())
         if (back) {
+            navigationContentDescription = "Назад"
             setNavigationIcon(androidx.appcompat.R.drawable.abc_ic_ab_back_material)
             setNavigationOnClickListener { finish() }
         }
@@ -63,7 +64,7 @@ class RecipeAdapter(private val onClick: (RecipeSummary) -> Unit) : RecyclerView
         val image = ImageView(context).apply { scaleType = ImageView.ScaleType.CENTER_CROP }
         row.addView(image, LinearLayout.LayoutParams(context.dp(100), -1))
         val textBox = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL; setPadding(context.dp(12)) }
-        val title = TextView(context).apply { textSize = 17f; maxLines = 2 }
+        val title = TextView(context).apply { textSize = 17f; maxLines = 2; ellipsize = android.text.TextUtils.TruncateAt.END }
         val subtitle = TextView(context).apply { textSize = 14f }
         textBox.addView(title)
         textBox.addView(subtitle)
