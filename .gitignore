@@ -1,4 +1,9 @@
 *.iml
+/.idea/
+/.kotlin/
+/coursework/
+/Переписка Codex*.md*
+/*.config.before.ini
 .gradle
 /.gradle-user
 /local.properties
