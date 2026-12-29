@@ -74,11 +74,11 @@ class MainActivity : AppCompatActivity() {
                 androidx.appcompat.app.AlertDialog.Builder(this@MainActivity).setTitle("Продукты через запятую")
                     .setMessage("Введите названия на английском")
                     .setView(input).setPositiveButton("Найти") { _, _ ->
-                        val value = input.text.toString().trim()
+                        val value = ingredientQuery(input.text.toString())
                         if (value.isNotBlank()) {
                             search.setQuery(value, false)
                             runSearch(value, true)
-                        }
+                        } else message("Укажите хотя бы один продукт")
                     }.setNegativeButton("Отмена", null).show()
             }
         }
@@ -121,6 +121,10 @@ class MainActivity : AppCompatActivity() {
     }
     private fun openRecipe(id: Int) = startActivity(Intent(this, DetailActivity::class.java).putExtra("recipe_id", id))
 }
+
+internal fun ingredientQuery(input: String): String =
+    input.split(',', ';', '\n').map { it.trim() }.filter { it.isNotEmpty() }
+        .distinctBy { it.lowercase() }.joinToString(", ")
 
 fun errorText(e: Exception): String = when (e) {
     is retrofit2.HttpException -> "Ошибка API: HTTP ${e.code()}"
