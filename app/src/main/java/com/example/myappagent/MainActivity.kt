@@ -53,7 +53,8 @@ class MainActivity : AppCompatActivity() {
         search.setQuery(savedInstanceState?.getString("input").orEmpty(), false)
         search.clearFocus()
         val chips = ChipGroup(this).apply { isSingleSelection = true; isSelectionRequired = true; setPadding(dp(12), 0, dp(12), 0) }
-        listOf("Все" to null, "Вегетарианское" to "vegetarian", "Без глютена" to "gluten free", "Кетодиета" to "ketogenic").forEach { pair ->
+        listOf("Все" to null, "Вегетарианское" to "vegetarian", "Без глютена" to "gluten free", "Кетодиета" to "ketogenic",
+            "Веганское" to "vegan").forEach { pair ->
             chips.addView(Chip(this).apply {
                 text = pair.first; isCheckable = true; isChecked = pair.second == diet
                 setOnClickListener {
