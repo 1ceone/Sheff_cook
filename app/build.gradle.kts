@@ -8,7 +8,7 @@ val spoonacularKey = providers.gradleProperty("SPOONACULAR_API_KEY")
     .orElse(providers.fileContents(rootProject.layout.projectDirectory.file("local.properties")).asText.map { text ->
         text.lineSequence().firstOrNull { it.trim().startsWith("SPOONACULAR_API_KEY=") }
             ?.substringAfter('=')?.trim().orEmpty()
-    }).get()
+    }).getOrElse("")
 
 android {
     namespace = "com.example.myappagent"
