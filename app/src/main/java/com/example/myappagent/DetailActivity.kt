@@ -139,4 +139,3 @@ class DetailActivity : AppCompatActivity() {
     }
     private fun Double.format() = String.format(Locale.getDefault(), "%.1f", this)
 }
-

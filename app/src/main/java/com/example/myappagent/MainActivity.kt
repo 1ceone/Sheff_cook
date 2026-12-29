@@ -133,4 +133,3 @@ fun errorText(e: Exception): String = when (e) {
     is java.io.IOException -> "Проверьте подключение к интернету"
     else -> "Не удалось загрузить данные рецепта"
 }
-

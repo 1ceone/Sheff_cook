@@ -42,4 +42,3 @@ class RecipeRepository(context: Context) {
     suspend fun setChecked(item: ShoppingItem, checked: Boolean) = dao.setChecked(item.name, item.unit, checked)
     suspend fun removeItem(item: ShoppingItem) = dao.deleteItem(item.name, item.unit)
 }
-
