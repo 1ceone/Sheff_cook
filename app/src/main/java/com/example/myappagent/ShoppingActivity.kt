@@ -36,6 +36,7 @@ class ShoppingActivity : AppCompatActivity() {
         lifecycleScope.launch { repository.shopping.collect { current ->
             items = current
             share.isEnabled = current.isNotEmpty()
+            toolbar.subtitle = if (current.isEmpty()) null else "Куплено ${current.count { it.checked }} из ${current.size}"
             column.removeAllViews()
             if (current.isEmpty()) column.addView(TextView(this@ShoppingActivity).apply { text = "Добавьте продукты из карточки рецепта"; textSize = 17f })
             current.forEach { item ->
