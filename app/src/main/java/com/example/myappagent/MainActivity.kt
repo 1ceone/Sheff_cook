@@ -136,6 +136,8 @@ fun errorText(e: Exception): String = when (e) {
         in 500..599 -> "Сервис рецептов временно недоступен"
         else -> "Ошибка API: HTTP ${e.code()}"
     }
-    else -> "Не удалось загрузить данные. Проверьте интернет и ключ API."
+    is java.io.InterruptedIOException -> "Сервис долго не отвечает. Повторите запрос"
+    is java.io.IOException -> "Проверьте подключение к интернету"
+    else -> "Не удалось загрузить данные рецепта"
 }
 

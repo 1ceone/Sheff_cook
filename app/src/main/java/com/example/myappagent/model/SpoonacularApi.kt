@@ -37,7 +37,7 @@ interface SpoonacularApi {
 object RecipeNetwork {
     val moshi: Moshi = Moshi.Builder().addLast(KotlinJsonAdapterFactory()).build()
     val api: SpoonacularApi by lazy {
-        val client = OkHttpClient.Builder().addInterceptor { chain ->
+        val client = OkHttpClient.Builder().callTimeout(25, java.util.concurrent.TimeUnit.SECONDS).addInterceptor { chain ->
             val url = chain.request().url.newBuilder()
                 .addQueryParameter("apiKey", BuildConfig.SPOONACULAR_API_KEY).build()
             chain.proceed(chain.request().newBuilder().url(url).build())
