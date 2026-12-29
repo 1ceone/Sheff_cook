@@ -9,6 +9,8 @@ object ShoppingRules {
         val name = normalize(ingredient.name)
         if (name.isBlank()) return null
         val amount = ingredient.amount?.takeIf { it.isFinite() && it >= 0 } ?: 0.0
-        return ShoppingItem(name, normalize(ingredient.unit), (old?.amount ?: 0.0) + amount, false)
+        val unit = normalize(ingredient.unit)
+        val previous = old?.takeIf { it.name == name && it.unit == unit }
+        return ShoppingItem(name, unit, (previous?.amount ?: 0.0) + amount, false)
     }
 }

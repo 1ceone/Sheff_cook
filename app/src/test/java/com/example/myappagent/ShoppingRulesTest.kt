@@ -4,6 +4,12 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class ShoppingRulesTest {
+    @Test fun keepsDifferentUnitsSeparate() {
+        val cups = ShoppingItem("milk", "cups", 2.0)
+        val ml = Ingredient(name = "milk", amount = 100.0, unit = "ml")
+        assertEquals(ShoppingItem("milk", "ml", 100.0), ShoppingRules.merge(cups, ml))
+    }
+
     @Test fun collapsesSpaces() {
         assertEquals("olive oil", ShoppingRules.normalize(" Olive \t Oil "))
     }
