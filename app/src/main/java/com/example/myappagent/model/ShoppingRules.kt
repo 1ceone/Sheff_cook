@@ -3,7 +3,8 @@ package com.example.myappagent.model
 import java.util.Locale
 
 object ShoppingRules {
-    fun normalize(value: String?) = value.orEmpty().trim().lowercase(Locale.ROOT)
+    private val spaces = Regex("\\s+")
+    fun normalize(value: String?) = value.orEmpty().trim().replace(spaces, " ").lowercase(Locale.ROOT)
     fun merge(old: ShoppingItem?, ingredient: Ingredient): ShoppingItem? {
         val name = normalize(ingredient.name)
         if (name.isBlank()) return null
