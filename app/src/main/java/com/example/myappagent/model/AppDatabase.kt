@@ -30,6 +30,8 @@ interface RecipeDao {
     @Query("SELECT * FROM shopping ORDER BY checked, name") fun shopping(): Flow<List<ShoppingItem>>
     @Query("SELECT * FROM shopping WHERE name = :name AND unit = :unit LIMIT 1") suspend fun shoppingItem(name: String, unit: String): ShoppingItem?
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun saveItem(item: ShoppingItem)
+    @Query("UPDATE shopping SET checked = :checked WHERE name = :name AND unit = :unit")
+    suspend fun setChecked(name: String, unit: String, checked: Boolean)
     @Query("DELETE FROM shopping WHERE name = :name AND unit = :unit") suspend fun deleteItem(name: String, unit: String)
 }
 

@@ -39,7 +39,7 @@ class RecipeRepository(context: Context) {
             ShoppingRules.merge(old, ingredient)?.let { dao.saveItem(it) }
         }
     }
-    suspend fun setChecked(item: ShoppingItem, checked: Boolean) = dao.saveItem(item.copy(checked = checked))
+    suspend fun setChecked(item: ShoppingItem, checked: Boolean) = dao.setChecked(item.name, item.unit, checked)
     suspend fun removeItem(item: ShoppingItem) = dao.deleteItem(item.name, item.unit)
 }
 
