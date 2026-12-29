@@ -14,7 +14,7 @@ class RecipeWidgetProvider : AppWidgetProvider() {
         RecipeWidgetWorker.schedule(context)
     }
     override fun onDisabled(context: Context) {
-        androidx.work.WorkManager.getInstance(context).cancelUniqueWork("daily_recipe")
+        RecipeWidgetWorker.cancel(context)
     }
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
         if (ids.isNotEmpty()) RecipeWidgetWorker.schedule(context)

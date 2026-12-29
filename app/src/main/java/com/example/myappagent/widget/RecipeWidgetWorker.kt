@@ -15,6 +15,10 @@ import java.util.concurrent.TimeUnit
 
 class RecipeWidgetWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
+        val provider = ComponentName(applicationContext, RecipeWidgetProvider::class.java)
+        if (AppWidgetManager.getInstance(applicationContext).getAppWidgetIds(provider).isEmpty()) {
+            return Result.success()
+        }
         if (BuildConfig.SPOONACULAR_API_KEY.isBlank()) return Result.failure()
         return try {
             val recipe = RecipeNetwork.api.random().recipes.firstOrNull() ?: return Result.retry()
@@ -41,6 +45,12 @@ class RecipeWidgetWorker(context: Context, params: WorkerParameters) : Coroutine
         } catch (e: Exception) { Result.retry() }
     }
     companion object {
+        fun cancel(context: Context) {
+            val manager = WorkManager.getInstance(context)
+            manager.cancelUniqueWork("daily_recipe")
+            manager.cancelUniqueWork("refresh_recipe")
+        }
+
         fun schedule(context: Context) {
             WorkManager.getInstance(context).enqueueUniquePeriodicWork("daily_recipe", ExistingPeriodicWorkPolicy.KEEP,
                 PeriodicWorkRequestBuilder<RecipeWidgetWorker>(1, TimeUnit.DAYS)

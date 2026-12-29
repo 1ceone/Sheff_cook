@@ -1,16 +1,12 @@
 package com.example.myappagent
 
 import android.content.Intent
-import android.appwidget.AppWidgetManager
-import android.content.ComponentName
 import android.os.Bundle
 import android.view.MenuItem
 import android.widget.*
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.example.myappagent.model.RecipeRepository
-import com.example.myappagent.widget.RecipeWidgetProvider
-import androidx.work.WorkManager
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
@@ -30,9 +26,6 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         repository = RecipeRepository(this)
-        if (AppWidgetManager.getInstance(this).getAppWidgetIds(ComponentName(this, RecipeWidgetProvider::class.java)).isEmpty()) {
-            WorkManager.getInstance(this).cancelUniqueWork("daily_recipe")
-        }
         val root = page("Домашний шеф-повар")
         val toolbar = root.tag as MaterialToolbar
         toolbar.menu.add("Избранное").setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
