@@ -43,10 +43,11 @@ class ShoppingActivity : AppCompatActivity() {
                 val row = LinearLayout(this@ShoppingActivity)
                 val box = CheckBox(this@ShoppingActivity).apply {
                     text = ShoppingRules.label(item)
+                    minimumHeight = dp(56)
                     isChecked = item.checked
                     setOnCheckedChangeListener { _, checked -> lifecycleScope.launch { repository.setChecked(item, checked) } }
                 }
-                row.addView(box, LinearLayout.LayoutParams(0, dp(56), 1f))
+                row.addView(box, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
                 row.addView(Button(this@ShoppingActivity).apply {
                     text = "×"; contentDescription = "Удалить ${item.name}"
                     setOnClickListener { lifecycleScope.launch { repository.removeItem(item) } }
