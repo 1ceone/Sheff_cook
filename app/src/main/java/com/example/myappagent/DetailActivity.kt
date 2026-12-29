@@ -71,7 +71,10 @@ class DetailActivity : AppCompatActivity() {
     private fun setupMenu(item: RecipeDetail) {
         toolbar.menu.clear()
         toolbar.menu.add("♡").setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
-        toolbar.menu.add("Покупки").setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
+        toolbar.menu.add("Покупки").apply {
+            isEnabled = item.extendedIngredients.any { !it.name.isNullOrBlank() }
+            setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
+        }
         toolbar.menu.add("Поделиться").setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM)
         toolbar.setOnMenuItemClickListener { menu ->
             when (menu.title.toString()) {
@@ -96,7 +99,14 @@ class DetailActivity : AppCompatActivity() {
         content.addView(heading)
         content.space(this)
         when (position) {
-            0 -> item.extendedIngredients.forEach { ingredient -> addLine("• ${ingredient.original ?: ingredient.name.orEmpty()}") }
+            0 -> {
+                val lines = item.extendedIngredients.mapNotNull { ingredient ->
+                    ingredient.original?.takeIf { it.isNotBlank() }
+                        ?: ingredient.name?.takeIf { it.isNotBlank() }
+                }
+                if (lines.isEmpty()) addLine("Состав блюда не указан")
+                lines.forEach { addLine("• $it") }
+            }
             1 -> {
                 val steps = item.analyzedInstructions.flatMap { it.steps }
                 if (steps.isNotEmpty()) steps.forEach { addLine("${it.number ?: "•"}. ${it.step.orEmpty()}") }
