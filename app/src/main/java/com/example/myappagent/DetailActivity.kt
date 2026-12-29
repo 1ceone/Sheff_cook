@@ -19,6 +19,7 @@ class DetailActivity : AppCompatActivity() {
     private lateinit var repository: RecipeRepository
     private var recipe: RecipeDetail? = null
     private lateinit var root: LinearLayout
+    private lateinit var scroll: ScrollView
     private lateinit var content: LinearLayout
     private lateinit var tabs: TabLayout
     private lateinit var toolbar: MaterialToolbar
@@ -38,7 +39,7 @@ class DetailActivity : AppCompatActivity() {
             })
         }
         root.addView(tabs)
-        val scroll = ScrollView(this)
+        scroll = ScrollView(this)
         content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(18), dp(14), dp(18), dp(20)) }
         scroll.addView(content)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
@@ -90,6 +91,7 @@ class DetailActivity : AppCompatActivity() {
     private fun showTab(position: Int) {
         val item = recipe ?: return
         content.removeAllViews()
+        scroll.scrollTo(0, 0)
         val heading = TextView(this).apply { text = "${item.title}  •  ${item.readyInMinutes ?: "—"} мин"; textSize = 20f }
         content.addView(heading)
         content.space(this)
