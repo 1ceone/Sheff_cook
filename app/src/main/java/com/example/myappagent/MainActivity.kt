@@ -129,7 +129,13 @@ internal fun ingredientQuery(input: String): String =
         .distinctBy { it.lowercase() }.joinToString(", ")
 
 fun errorText(e: Exception): String = when (e) {
-    is retrofit2.HttpException -> "Ошибка API: HTTP ${e.code()}"
+    is retrofit2.HttpException -> when (e.code()) {
+        401, 403 -> "Проверьте ключ и права доступа к Spoonacular"
+        402 -> "Проверьте остаток квоты Spoonacular"
+        429 -> "Слишком много запросов. Повторите позже"
+        in 500..599 -> "Сервис рецептов временно недоступен"
+        else -> "Ошибка API: HTTP ${e.code()}"
+    }
     else -> "Не удалось загрузить данные. Проверьте интернет и ключ API."
 }
 
