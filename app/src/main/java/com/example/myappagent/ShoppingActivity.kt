@@ -19,7 +19,10 @@ class ShoppingActivity : AppCompatActivity() {
         val repository = RecipeRepository(this)
         val root = page("Список покупок", true)
         val toolbar = root.tag as MaterialToolbar
-        toolbar.menu.add("Поделиться").setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
+        val share = toolbar.menu.add("Поделиться").apply {
+            setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM)
+            isEnabled = false
+        }
         toolbar.setOnMenuItemClickListener {
             val text = items.joinToString("\n", "Список покупок:\n") { item ->
                 "${if (item.checked) "☑" else "☐"} ${ShoppingRules.label(item)}"
@@ -32,6 +35,7 @@ class ShoppingActivity : AppCompatActivity() {
         root.addView(scroll)
         lifecycleScope.launch { repository.shopping.collect { current ->
             items = current
+            share.isEnabled = current.isNotEmpty()
             column.removeAllViews()
             if (current.isEmpty()) column.addView(TextView(this@ShoppingActivity).apply { text = "Добавьте продукты из карточки рецепта"; textSize = 17f })
             current.forEach { item ->
