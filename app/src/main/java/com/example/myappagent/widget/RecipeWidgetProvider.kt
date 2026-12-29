@@ -6,6 +6,7 @@ import android.appwidget.AppWidgetProvider
 import android.content.Context
 import android.content.Intent
 import android.widget.RemoteViews
+import com.example.myappagent.MainActivity
 import com.example.myappagent.DetailActivity
 import com.example.myappagent.R
 
@@ -23,10 +24,11 @@ class RecipeWidgetProvider : AppWidgetProvider() {
             val recipeId = prefs.getInt("id", -1)
             val views = RemoteViews(context.packageName, R.layout.recipe_widget)
             views.setTextViewText(R.id.widget_title, prefs.getString("title", "Рецепт дня"))
-            views.setTextViewText(R.id.widget_minutes, prefs.getInt("minutes", 0).let { if (it > 0) "$it мин" else "Обновите виджет" })
+            views.setTextViewText(R.id.widget_minutes, prefs.getInt("minutes", 0).let { if (it > 0) "$it мин" else if (recipeId < 0) "Обновите виджет" else "Время не указано" })
             val bitmap = RecipeWidgetWorker.cachedImage(context)
             if (bitmap != null) views.setImageViewBitmap(R.id.widget_image, bitmap)
-            val open = Intent(context, DetailActivity::class.java).putExtra("recipe_id", recipeId)
+            val open = if (recipeId < 0) Intent(context, MainActivity::class.java)
+                else Intent(context, DetailActivity::class.java).putExtra("recipe_id", recipeId)
             views.setOnClickPendingIntent(R.id.widget_root, PendingIntent.getActivity(context, 1, open,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
             val refresh = Intent(context, RecipeWidgetProvider::class.java).setAction(ACTION_REFRESH)
