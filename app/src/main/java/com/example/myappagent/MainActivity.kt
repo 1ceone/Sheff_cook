@@ -45,7 +45,7 @@ class MainActivity : AppCompatActivity() {
             queryHint = "Блюдо на английском, например soup"
             isIconified = false
             setOnQueryTextListener(object : SearchView.OnQueryTextListener {
-                override fun onQueryTextSubmit(query: String?): Boolean { runSearch(query.orEmpty()); clearFocus(); return true }
+                override fun onQueryTextSubmit(query: String?): Boolean { runSearch(query.orEmpty(), products && query == submitted); clearFocus(); return true }
                 override fun onQueryTextChange(newText: String?) = false
             })
         }
@@ -58,7 +58,8 @@ class MainActivity : AppCompatActivity() {
                 text = pair.first; isCheckable = true; isChecked = pair.second == diet
                 setOnClickListener {
                     diet = pair.second
-                    runSearch(search.query.toString(), products)
+                    val input = search.query.toString()
+                    runSearch(input, products && input == submitted)
                 }
             })
         }
