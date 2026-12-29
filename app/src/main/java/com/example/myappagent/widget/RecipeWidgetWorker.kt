@@ -51,14 +51,17 @@ class RecipeWidgetWorker(context: Context, params: WorkerParameters) : Coroutine
             manager.cancelUniqueWork("refresh_recipe")
         }
 
+        private val online = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
+
         fun schedule(context: Context) {
-            WorkManager.getInstance(context).enqueueUniquePeriodicWork("daily_recipe", ExistingPeriodicWorkPolicy.KEEP,
+            WorkManager.getInstance(context).enqueueUniquePeriodicWork("daily_recipe", ExistingPeriodicWorkPolicy.UPDATE,
                 PeriodicWorkRequestBuilder<RecipeWidgetWorker>(1, TimeUnit.DAYS)
+                    .setConstraints(online)
                     .setInitialDelay(1, TimeUnit.DAYS).build())
         }
         fun refresh(context: Context) {
             WorkManager.getInstance(context).enqueueUniqueWork("refresh_recipe", ExistingWorkPolicy.REPLACE,
-                OneTimeWorkRequestBuilder<RecipeWidgetWorker>().build())
+                OneTimeWorkRequestBuilder<RecipeWidgetWorker>().setConstraints(online).build())
         }
         fun cachedImage(context: Context): Bitmap? = try {
             File(context.cacheDir, "widget_recipe.jpg").takeIf { it.exists() }?.let { BitmapFactory.decodeFile(it.absolutePath) }
