@@ -92,6 +92,7 @@ class MacroChart(context: Context) : View(context) {
     var values: List<Float> = listOf(0f, 0f, 0f)
         set(value) { field = value; invalidate() }
     private val colors = listOf(0xFF28745A.toInt(), 0xFFE6A23C.toInt(), 0xFF6597C8.toInt())
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         val sum = values.sum()
@@ -103,7 +104,7 @@ class MacroChart(context: Context) : View(context) {
         values.forEachIndexed { index, amount ->
             val sweep = amount / sum * 360f
             canvas.drawArc(left, top, left + size, top + size, start, sweep, true,
-                Paint(Paint.ANTI_ALIAS_FLAG).apply { color = colors[index] })
+                paint.apply { color = colors[index] })
             start += sweep
         }
     }
