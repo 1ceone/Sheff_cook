@@ -21,7 +21,7 @@ class RecipeWidgetWorker(context: Context, params: WorkerParameters) : Coroutine
         }
         if (BuildConfig.SPOONACULAR_API_KEY.isBlank()) return Result.failure()
         return try {
-            val recipe = RecipeNetwork.api.random().recipes.firstOrNull() ?: return Result.retry()
+            val recipe = RecipeNetwork.api.random().recipes.firstOrNull() ?: return Result.failure()
             val prefs = applicationContext.getSharedPreferences("recipe_widget", Context.MODE_PRIVATE)
             prefs.edit().putInt("id", recipe.id).putString("title", recipe.title)
                 .putInt("minutes", recipe.readyInMinutes ?: 0).apply()
@@ -42,7 +42,19 @@ class RecipeWidgetWorker(context: Context, params: WorkerParameters) : Coroutine
                 .setAction(AppWidgetManager.ACTION_APPWIDGET_UPDATE).putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS,
                     AppWidgetManager.getInstance(applicationContext).getAppWidgetIds(ComponentName(applicationContext, RecipeWidgetProvider::class.java))))
             Result.success()
-        } catch (e: Exception) { Result.retry() }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: retrofit2.HttpException) {
+            if (e.code() == 429 || e.code() >= 500) retryTransient() else Result.failure()
+        } catch (_: java.io.IOException) {
+            retryTransient()
+        } catch (_: Exception) {
+            Result.failure()
+        }
+    }
+
+    private fun retryTransient(): Result {
+        return if (runAttemptCount < 2) Result.retry() else Result.failure()
     }
     companion object {
         fun cancel(context: Context) {
