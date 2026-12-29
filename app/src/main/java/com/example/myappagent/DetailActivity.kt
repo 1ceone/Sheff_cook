@@ -119,12 +119,18 @@ class DetailActivity : AppCompatActivity() {
                     addLine("Нет данных о пищевой ценности")
                     return
                 }
-                fun number(name: String) = nutrients.firstOrNull { it.name.equals(name, true) }?.amount ?: 0.0
-                val p = number("Protein"); val f = number("Fat"); val c = number("Carbohydrates")
-                addLine("Калории: ${number("Calories").format()} ккал")
-                val chart = MacroChart(this).apply { values = listOf(p.toFloat(), f.toFloat(), c.toFloat()) }
-                content.addView(chart, LinearLayout.LayoutParams(-1, dp(210)))
-                addLine("Белки: ${p.format()} г    Жиры: ${f.format()} г    Углеводы: ${c.format()} г")
+                fun number(name: String) = nutrients.firstOrNull { it.name.equals(name, true) }
+                    ?.amount?.takeIf { it.isFinite() && it >= 0 }
+                val macros = listOf(number("Protein"), number("Fat"), number("Carbohydrates"))
+                val calories = number("Calories")
+                if (calories != null) addLine("Калории: ${calories.format()} ккал")
+                if (macros.all { it != null } && macros.any { (it ?: 0.0) > 0 }) {
+                    val chart = MacroChart(this).apply { values = macros.filterNotNull().map { it.toFloat() } }
+                    content.addView(chart, LinearLayout.LayoutParams(-1, dp(210)))
+                }
+                listOf("Белки", "Жиры", "Углеводы").zip(macros).forEach { (label, amount) ->
+                    addLine("$label: " + (amount?.let { "${it.format()} г" } ?: "нет данных"))
+                }
             }
         }
     }
